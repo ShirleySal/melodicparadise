@@ -3,356 +3,269 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LyricFlow Direct</title>
+  <title>Melodic Paradise v3</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --panel: #121722;
-      --border: #232c3d;
-      --text: #e6edf3;
-      --muted: #8b949e;
-      --accent: #38bdf8;
-      --active-bg: #162a3e;
+      --bg: #171d1c;
+      --surface: #202927;
+      --surface-2: #293532;
+      --ink: #f3ede2;
+      --sub: #a8b5b0;
+      --gold: #e0a96d;
+      --gold-dim: rgba(224, 169, 109, 0.16);
+      --rose: #d98a7e;
+      --line: #364541;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      font-family: "Segoe UI", system-ui, sans-serif;
       min-height: 100vh;
-      padding: 16px;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 500px at 85% -10%, rgba(217, 138, 126, 0.22), transparent 60%),
+        radial-gradient(800px 500px at 10% 0%, rgba(224, 169, 109, 0.20), transparent 55%),
+        var(--bg);
+      padding: 20px;
     }
-    .container {
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-    .top-bar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-    input[type="text"] {
-      flex: 1;
-      min-width: 240px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-    input[type="text"]:focus { border-color: var(--accent); }
-    button {
-      padding: 12px 20px;
-      border-radius: 10px;
-      border: none;
-      background: var(--accent);
-      color: #08121c;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-    button:hover { opacity: 0.9; }
-    button.secondary {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    button.secondary.active {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 16px;
-      align-items: start;
-    }
-    @media (max-width: 820px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .player-wrap {
-      position: relative;
-      width: 100%;
-      padding-top: 56.25%;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #000;
-    }
-    #player {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    .song-meta {
-      margin-top: 12px;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-    .song-meta strong { color: var(--text); display: block; font-size: 15px; }
-    .lyrics-box {
-      max-height: 75vh;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      scroll-behavior: smooth;
-    }
-    .status {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 10px;
+    .app { max-width: 1140px; margin: 0 auto; }
+    .banner {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(120deg, var(--surface-2), var(--surface));
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
     }
-    .line {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: rgba(255,255,255,0.02);
-      cursor: pointer;
-      transition: all 0.2s;
+    .brand h1 { font-size: 20px; letter-spacing: 0.3px; color: var(--gold); }
+    .brand p { font-size: 13px; color: var(--sub); margin-top: 2px; }
+    .controls { display: flex; gap: 8px; flex: 1; min-width: 280px; max-width: 680px; flex-wrap: wrap; }
+    input {
+      flex: 1; min-width: 200px;
+      padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+      outline: none;
     }
-    .line:hover { background: rgba(255,255,255,0.06); }
-    .line.active {
-      background: var(--active-bg);
-      border-color: var(--accent);
+    input:focus { border-color: var(--gold); }
+    button {
+      padding: 11px 16px; border-radius: 12px; border: 0; cursor: pointer;
+      font-weight: 700; background: var(--gold); color: #1b1510;
     }
-    .line .orig { font-size: 15px; font-weight: 500; color: var(--text); }
-    .line .trans {
-      font-size: 13px;
-      color: var(--accent);
-      margin-top: 4px;
-      opacity: 0.9;
+    button.ghost {
+      background: var(--bg); color: var(--ink); border: 1px solid var(--line); font-weight: 600;
     }
-    .hide-trans .line .trans { display: none; }
+    button.ghost.on { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+    .layout { display: grid; grid-template-columns: 380px 1fr; gap: 16px; }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .box {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 18px; padding: 16px;
+    }
+    .video-frame {
+      position: relative; width: 100%; padding-top: 56.25%;
+      border-radius: 12px; overflow: hidden; background: #0d1110; border: 1px solid var(--line);
+    }
+    #player { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .meta { margin-top: 12px; font-size: 13px; color: var(--sub); line-height: 1.5; }
+    .meta strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+    .status { font-size: 13px; color: var(--sub); margin-bottom: 10px; }
+    .lyrics { max-height: 72vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .row {
+      background: var(--surface-2); border: 1px solid transparent;
+      border-radius: 12px; padding: 12px 14px; cursor: pointer;
+    }
+    .row:hover { border-color: var(--line); }
+    .row.active { border-color: var(--gold); background: var(--gold-dim); }
+    .row-top { display: flex; justify-content: space-between; gap: 8px; }
+    .en { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .vi { font-size: 13.5px; color: var(--gold); margin-top: 5px; font-style: italic; }
+    .row.inst .vi { color: var(--rose); font-style: normal; }
+    .edit { background: transparent; color: var(--sub); padding: 2px 8px; font-size: 12px; border: 1px solid var(--line); }
+    .hide-vi .vi { display: none; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="top-bar">
-      <input type="text" id="ytUrl" placeholder="Dán link YouTube vào đây..." />
-      <button id="loadBtn">Phát & Dịch</button>
-      <button id="toggleTransBtn" class="secondary active">Dịch: BẬT</button>
+  <div class="app">
+    <div class="banner">
+      <div class="brand">
+        <h1>Melodic Paradise v3</h1>
+        <p>Rêu trầm · Hổ phách · Dịch theo nhịp</p>
+      </div>
+      <div class="controls">
+        <input id="urlInput" type="text" placeholder="Dán link YouTube rồi bấm Chạy..." />
+        <button id="runBtn">Chạy</button>
+        <button id="viBtn" class="ghost on">Vietsub: BẬT</button>
+        <button id="resetBtn" class="ghost">Dịch lại</button>
+      </div>
     </div>
 
-    <div class="grid">
-      <div class="card">
-        <div class="player-wrap">
-          <div id="player"></div>
-        </div>
-        <div class="song-meta" id="songMeta">
-          Dán link YouTube rồi bấm <b>Phát & Dịch</b>. Web sẽ tự lấy tên bài hát, tìm lyric đồng bộ và dịch sang tiếng Việt.
-        </div>
+    <div class="layout">
+      <div class="box">
+        <div class="video-frame"><div id="player"></div></div>
+        <div class="meta" id="meta">Chưa có bài nào. Dán link YouTube để bắt đầu.</div>
       </div>
-
-      <div class="card">
-        <div class="status">
-          <span id="statusText">Chờ link bài hát...</span>
-        </div>
-        <div class="lyrics-box" id="lyricsBox"></div>
+      <div class="box">
+        <div class="status" id="status">Đang chờ link...</div>
+        <div class="lyrics" id="lyrics"></div>
       </div>
     </div>
   </div>
 
   <script>
-    let player = null;
-    let lyricsData = []; // { time, text, vi }
-    let syncTimer = null;
-    let showTrans = true;
+    let player = null, lines = [], timer = null, showVi = true, cacheKey = '';
 
-    // Load YouTube IFrame API
-    const tag = document.createElement('script');
-    tag.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(tag);
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    document.head.appendChild(s);
 
-    function onYouTubeIframeAPIReady() {
-      // Sẵn sàng
-    }
+    const getId = u => (u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/) || [])[1] || null;
+    const isInst = t => t.trim() === '♪' || /^[\(\[]?(ooh|ah|oh|la|na|mm)([,\s]+(ooh|ah|oh|la|na|mm))*[\)\]]?$/i.test(t.trim());
 
-    function extractVideoId(url) {
-      const m = url.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
-      return m ? m[1] : null;
-    }
-
-    function cleanTitle(title, author) {
-      let t = title
-        .replace(/\(.*?(official|lyric|audio|video|mv|hd|4k).*?\)/gi, '')
-        .replace(/\[.*?(official|lyric|audio|video|mv|hd|4k).*?\]/gi, '')
-        .replace(/\|.*$/g, '')
-        .trim();
-      let a = (author || '').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim();
-      if (t.includes(' - ')) return t;
-      return a ? `${a} - ${t}` : t;
+    function cleanQuery(title, author) {
+      const t = (title || '').replace(/\(.*?(official|lyric|audio|video|mv|hd|4k).*?\)/gi, '').replace(/\[.*?\]/g, '').replace(/\|.*$/g, '').trim();
+      const a = (author || '').replace(/\s*-\s*Topic$/i, '').trim();
+      return t.includes(' - ') ? t : (a ? `${a} - ${t}` : t);
     }
 
     function parseLRC(lrc) {
-      const lines = lrc.split('\n');
-      const result = [];
-      const regex = /\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\](.*)/;
-      for (const line of lines) {
-        const m = line.match(regex);
-        if (m) {
-          const min = parseInt(m[1], 10);
-          const sec = parseInt(m[2], 10);
-          const ms = m[3] ? parseInt(m[3].padEnd(3, '0'), 10) : 0;
-          const time = min * 60 + sec + ms / 1000;
-          const text = m[4].trim();
-          if (text) result.push({ time, text, vi: '' });
-        }
-      }
-      return result;
+      return lrc.split('\n').map(line => {
+        const m = line.match(/\[(\d{2}):(\d{2})(?:\.(\d{2,3}))?\](.*)/);
+        if (!m) return null;
+        const time = +m[1] * 60 + +m[2] + (m[3] ? +m[3].padEnd(3, '0') / 1000 : 0);
+        const text = m[4].trim();
+        return text ? { time, text, vi: '', inst: isInst(text) } : null;
+      }).filter(Boolean);
     }
 
-    async function translateLinesToVi(lines) {
-      if (!lines.length) return [];
-      const joined = lines.map(l => l.text).join('\n');
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&q=${encodeURIComponent(joined)}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error('Không gọi được API dịch');
-      const data = await res.json();
-      const fullTranslated = data[0].map(item => item[0]).join('');
-      return fullTranslated.split('\n').map(s => s.trim());
+    function smoothVi(vi, en) {
+      if (isInst(en)) return en.replace(/ooh/gi, 'ù').replace(/oh/gi, 'ồ');
+      let out = (vi || '').trim()
+        .replace(/\b(tôi|mình)\b/gi, 'anh')
+        .replace(/\b(bạn|cậu)\b/gi, 'em')
+        .replace(/\.+$/, '');
+      return out ? out[0].toUpperCase() + out.slice(1) : '';
     }
 
-    async function loadSong() {
-      const url = document.getElementById('ytUrl').value.trim();
-      const videoId = extractVideoId(url);
-      const statusText = document.getElementById('statusText');
-      const lyricsBox = document.getElementById('lyricsBox');
-      const songMeta = document.getElementById('songMeta');
-
-      if (!videoId) {
-        statusText.textContent = 'Link YouTube không hợp lệ!';
-        return;
-      }
-
-      // Phát video
-      if (player && player.loadVideoById) {
-        player.loadVideoById(videoId);
-      } else {
-        player = new YT.Player('player', {
-          videoId,
-          playerVars: { autoplay: 1, modestbranding: 1 }
-        });
-      }
-
-      lyricsBox.innerHTML = '';
-      lyricsData = [];
-      statusText.textContent = 'Đang lấy tên bài hát từ YouTube...';
-
-      try {
-        // 1. Lấy tên bài hát tự động qua noembed
-        const metaRes = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${videoId}`);
-        const meta = await metaRes.json();
-        const searchQuery = cleanTitle(meta.title || '', meta.author_name || '');
-        songMeta.innerHTML = `<strong>${meta.title || 'Không rõ tên'}</strong>Kênh: ${meta.author_name || 'N/A'}<br>Từ khóa tìm lyric: <em>${searchQuery}</em>`;
-
-        // 2. Tìm lyric đồng bộ trên lrclib.net
-        statusText.textContent = `Đang tìm lyric cho "${searchQuery}"...`;
-        const lrcRes = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(searchQuery)}`);
-        const lrcList = await lrcRes.json();
-
-        const best = lrcList.find(x => x.syncedLyrics) || lrcList[0];
-        if (!best) {
-          statusText.textContent = 'Không tìm thấy lyric cho bài này.';
-          return;
+    async function translateBatch(items) {
+      const out = items.map(x => x.inst ? smoothVi('', x.text) : '');
+      const idxList = items.map((x, i) => x.inst ? -1 : i).filter(i => i >= 0);
+      for (let i = 0; i < idxList.length; i += 4) {
+        const chunk = idxList.slice(i, i + 4);
+        const prev = i > 0 ? items[idxList[i - 1]].text : '';
+        const payload = (prev ? [prev, ...chunk.map(k => items[k].text)] : chunk.map(k => items[k].text)).join('\n');
+        try {
+          const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&q=${encodeURIComponent(payload)}`);
+          const j = await r.json();
+          const parts = j[0].map(x => x[0]).join('').split('\n').map(x => x.trim());
+          const sliced = prev ? parts.slice(1) : parts;
+          chunk.forEach((k, n) => { out[k] = smoothVi(sliced[n] || '', items[k].text); });
+        } catch {
+          chunk.forEach(k => { out[k] = items[k].text; });
         }
-
-        if (best.syncedLyrics) {
-          lyricsData = parseLRC(best.syncedLyrics);
-        } else if (best.plainLyrics) {
-          lyricsData = best.plainLyrics.split('\n').filter(Boolean).map(t => ({ time: null, text: t, vi: '' }));
-        } else {
-          statusText.textContent = 'Bài này chưa có lời.';
-          return;
-        }
-
-        // Hiển thị lyric gốc trước cho nhanh
-        renderLyrics();
-        statusText.textContent = `Đã tải ${lyricsData.length} dòng. Đang dịch sang tiếng Việt...`;
-
-        // 3. Tự động dịch sang tiếng Việt
-        const viLines = await translateLinesToVi(lyricsData);
-        lyricsData.forEach((item, idx) => {
-          item.vi = viLines[idx] || '';
-        });
-        renderLyrics();
-        statusText.textContent = `Đã tải & dịch ${lyricsData.length} dòng.`;
-
-        startSyncLoop();
-      } catch (err) {
-        console.error(err);
-        statusText.textContent = 'Có lỗi xảy ra khi tải hoặc dịch lyric.';
       }
+      return out;
     }
 
-    function renderLyrics() {
-      const box = document.getElementById('lyricsBox');
-      box.innerHTML = lyricsData.map((item, idx) => `
-        <div class="line" data-idx="${idx}" onclick="seekTo(${idx})">
-          <div class="orig">${item.text}</div>
-          ${item.vi ? `<div class="trans">${item.vi}</div>` : ''}
+    function render() {
+      const box = document.getElementById('lyrics');
+      box.innerHTML = lines.map((x, i) => `
+        <div class="row ${x.inst ? 'inst' : ''}" data-i="${i}" onclick="seek(${i})">
+          <div class="row-top">
+            <div class="en">${x.text}</div>
+            <button class="edit" onclick="event.stopPropagation(); editVi(${i})">Sửa</button>
+          </div>
+          ${x.vi ? `<div class="vi">${x.vi}</div>` : ''}
         </div>
       `).join('');
     }
 
-    function seekTo(idx) {
-      const item = lyricsData[idx];
-      if (player && player.seekTo && item && item.time !== null) {
-        player.seekTo(item.time, true);
+    function editVi(i) {
+      const v = prompt('Sửa lời dịch:', lines[i].vi || '');
+      if (v === null) return;
+      lines[i].vi = v.trim();
+      if (cacheKey) localStorage.setItem(cacheKey, JSON.stringify(lines.map(x => x.vi)));
+      render();
+    }
+
+    function seek(i) {
+      if (player && player.seekTo && lines[i]?.time != null) {
+        player.seekTo(lines[i].time, true);
         player.playVideo();
       }
     }
 
-    function startSyncLoop() {
-      if (syncTimer) clearInterval(syncTimer);
-      syncTimer = setInterval(() => {
-        if (!player || !player.getCurrentTime || !lyricsData.length) return;
-        const current = player.getCurrentTime();
-        let activeIdx = -1;
-        for (let i = 0; i < lyricsData.length; i++) {
-          if (lyricsData[i].time !== null && current >= lyricsData[i].time) {
-            activeIdx = i;
-          }
-        }
-        if (activeIdx === -1) return;
-        const lines = document.querySelectorAll('.line');
-        lines.forEach((el, idx) => {
-          if (idx === activeIdx) {
-            if (!el.classList.contains('active')) {
-              el.classList.add('active');
-              el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-          } else {
-            el.classList.remove('active');
-          }
+    async function run(force = false) {
+      const id = getId(document.getElementById('urlInput').value.trim());
+      const status = document.getElementById('status');
+      if (!id) { status.textContent = 'Link YouTube không hợp lệ.'; return; }
+
+      if (player && player.loadVideoById) player.loadVideoById(id);
+      else player = new YT.Player('player', { videoId: id, playerVars: { autoplay: 1, modestbranding: 1 } });
+
+      cacheKey = `mp_v3_${id}`;
+      if (force) localStorage.removeItem(cacheKey);
+      lines = [];
+      render();
+      status.textContent = 'Đang lấy tên bài hát...';
+
+      const meta = await (await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`)).json();
+      const q = cleanQuery(meta.title, meta.author_name);
+      document.getElementById('meta').innerHTML = `<strong>${meta.title || 'Không rõ'}</strong>${meta.author_name || ''}<br>Từ khóa: <em>${q}</em>`;
+
+      status.textContent = `Đang tìm lyric: ${q}...`;
+      const list = await (await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`)).json();
+      const best = (list || []).find(x => x.syncedLyrics) || (list || [])[0];
+      if (!best) { status.textContent = 'Không tìm thấy lyric.'; return; }
+
+      lines = best.syncedLyrics
+        ? parseLRC(best.syncedLyrics)
+        : (best.plainLyrics || '').split('\n').filter(Boolean).map(t => ({ time: null, text: t, vi: '', inst: isInst(t) }));
+
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        const arr = JSON.parse(cached);
+        lines.forEach((x, i) => x.vi = arr[i] || '');
+        render();
+        status.textContent = `Xong ${lines.length} dòng (cache).`;
+      } else {
+        render();
+        status.textContent = `Đang dịch ${lines.length} dòng...`;
+        const viArr = await translateBatch(lines);
+        lines.forEach((x, i) => x.vi = viArr[i] || '');
+        localStorage.setItem(cacheKey, JSON.stringify(lines.map(x => x.vi)));
+        render();
+        status.textContent = `Xong ${lines.length} dòng.`;
+      }
+
+      clearInterval(timer);
+      timer = setInterval(() => {
+        if (!player?.getCurrentTime || !lines.length) return;
+        const t = player.getCurrentTime();
+        let active = -1;
+        for (let i = 0; i < lines.length; i++) if (lines[i].time != null && t >= lines[i].time) active = i;
+        if (active < 0) return;
+        document.querySelectorAll('.row').forEach((el, i) => {
+          const isAct = i === active;
+          if (isAct && !el.classList.contains('active')) {
+            el.classList.add('active');
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else if (!isAct) el.classList.remove('active');
         });
       }, 250);
     }
 
-    document.getElementById('loadBtn').addEventListener('click', loadSong);
-    document.getElementById('ytUrl').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') loadSong();
-    });
-    document.getElementById('toggleTransBtn').addEventListener('click', (e) => {
-      showTrans = !showTrans;
-      e.target.textContent = `Dịch: ${showTrans ? 'BẬT' : 'TẮT'}`;
-      e.target.classList.toggle('active', showTrans);
-      document.getElementById('lyricsBox').classList.toggle('hide-trans', !showTrans);
-    });
+    document.getElementById('runBtn').onclick = () => run(false);
+    document.getElementById('resetBtn').onclick = () => run(true);
+    document.getElementById('urlInput').addEventListener('keydown', e => { if (e.key === 'Enter') run(false); });
+    document.getElementById('viBtn').onclick = e => {
+      showVi = !showVi;
+      e.target.textContent = `Vietsub: ${showVi ? 'BẬT' : 'TẮT'}`;
+      e.target.classList.toggle('on', showVi);
+      document.getElementById('lyrics').classList.toggle('hide-vi', !showVi);
+    };
   </script>
 </body>
 </html>
