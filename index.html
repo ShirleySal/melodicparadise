@@ -1,409 +1,83 @@
-{
-  "name": "lyricflow-direct",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "start": "node server.js"
-  },
-  "dependencies": {
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2"
-  }
-}require("dotenv").config();
+require("dotenv").config();
 const express = require("express");
+const fs = require("fs");
 const path = require("path");
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(__dirname, "public")));
 
 const PORT = process.env.PORT || 3000;
 const YT_KEY = process.env.YOUTUBE_API_KEY;
 const GEMINI_KEY = process.env.GEMINI_API_KEY;
 
-// Cache đơn giản trong RAM để giảm gọi API lặp
-const cache = {
-  search: new Map(),
-  lyrics: new Map(),
-  translate: new Map()
-};
+// Tự tạo public/index.html để chạy 1 file server.js duy nhất
+const publicDir = path.join(__dirname, "public");
+const indexPath = path.join(publicDir, "index.html");
+fs.mkdirSync(publicDir, { recursive: true });
 
-function cleanArtist(channelTitle = "") {
-  return channelTitle
-    .replace(/\s*-\s*Topic$/i, "")
-    .replace(/\s*Official\s*(Music\s*)?Video$/i, "")
-    .replace(/\s*VEVO$/i, "")
-    .trim();
-}
-
-// 1) Tìm bài hát trực tiếp qua YouTube Data API v3
-app.get("/api/search", async (req, res) => {
-  try {
-    const q = (req.query.q || "").trim();
-    if (!q) return res.json({ items: [] });
-
-    if (cache.search.has(q)) {
-      return res.json({ items: cache.search.get(q) });
-    }
-    if (!YT_KEY) {
-      return res.status(500).json({ error: "Thiếu YOUTUBE_API_KEY trong .env" });
-    }
-
-    const url = new URL("https://www.googleapis.com/youtube/v3/search");
-    url.searchParams.set("part", "snippet");
-    url.searchParams.set("type", "video");
-    url.searchParams.set("videoCategoryId", "10"); // Music
-    url.searchParams.set("maxResults", "8");
-    url.searchParams.set("q", q);
-    url.searchParams.set("key", YT_KEY);
-
-    const r = await fetch(url);
-    const data = await r.json();
-    if (!r.ok) {
-      return res.status(r.status).json({ error: data?.error?.message || "YouTube API lỗi" });
-    }
-
-    const items = (data.items || []).map((it) => {
-      const title = it.snippet?.title || "";
-      const rawChannel = it.snippet?.channelTitle || "";
-      const artist = cleanArtist(rawChannel);
-      const thumb =
-        it.snippet?.thumbnails?.high?.url ||
-        it.snippet?.thumbnails?.medium?.url ||
-        "";
-      return {
-        videoId: it.id?.videoId,
-        title,
-        artist,
-        channel: rawChannel,
-        thumbnail: thumb
-      };
-    });
-
-    cache.search.set(q, items);
-    res.json({ items });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// 2) Lấy lyric có timestamp từ LRCLIB
-app.get("/api/lyrics", async (req, res) => {
-  try {
-    const title = (req.query.title || "").trim();
-    const artist = (req.query.artist || "").trim();
-    const key = `${title}__${artist}`.toLowerCase();
-
-    if (cache.lyrics.has(key)) {
-      return res.json(cache.lyrics.get(key));
-    }
-
-    const q = `${title} ${artist}`.trim();
-    const searchUrl = `https://lrclib.net/api/search?q=${encodeURIComponent(q)}`;
-    const r = await fetch(searchUrl, {
-      headers: { "User-Agent": "LyricFlow/1.0 (local dev)" }
-    });
-
-    if (!r.ok) {
-      return res.status(200).json({ syncedLyrics: "", plainLyrics: "" });
-    }
-
-    const list = await r.json();
-    const best = Array.isArray(list)
-      ? list.find((x) => x.syncedLyrics) || list[0] || {}
-      : {};
-
-    const payload = {
-      syncedLyrics: best.syncedLyrics || "",
-      plainLyrics: best.plainLyrics || ""
-    };
-
-    cache.lyrics.set(key, payload);
-    res.json(payload);
-  } catch (err) {
-    res.status(200).json({ syncedLyrics: "", plainLyrics: "" });
-  }
-});
-
-// 3) Dịch song ngữ tự nhiên cả bài qua Gemini (trả về mảng khớp số dòng)
-app.post("/api/translate", async (req, res) => {
-  try {
-    const { trackKey = "", lines = [] } = req.body || {};
-    if (!Array.isArray(lines) || !lines.length) {
-      return res.json({ translations: [] });
-    }
-
-    const cacheId = `${trackKey}::${lines.join("\n")}`;
-    if (cache.translate.has(cacheId)) {
-      return res.json({ translations: cache.translate.get(cacheId) });
-    }
-
-    if (!GEMINI_KEY) {
-      return res.status(500).json({ error: "Thiếu GEMINI_API_KEY trong .env" });
-    }
-
-    const prompt = [
-      "Bạn là dịch giả lời bài hát & thoại tự nhiên sang tiếng Việt.",
-      "Hãy dịch từng dòng sau sang tiếng Việt tự nhiên, sát nghĩa, giữ cảm xúc/ẩn dụ của bài hát, KHÔNG thêm giải thích.",
-      "Trả về ĐÚNG một JSON array gồm các chuỗi tiếng Việt, độ dài bằng đúng mảng đầu vào.",
-      JSON.stringify(lines)
-    ].join("\n");
-
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`;
-    const r = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json"
-        }
-      })
-    });
-
-    const data = await r.json();
-    if (!r.ok) {
-      return res.status(r.status).json({ error: data?.error?.message || "Gemini API lỗi" });
-    }
-
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
-    let translations = [];
-    try {
-      translations = JSON.parse(rawText);
-    } catch {
-      translations = lines.map(() => "");
-    }
-
-    if (!Array.isArray(translations) || translations.length !== lines.length) {
-      translations = lines.map((_, i) => translations[i] || "");
-    }
-
-    cache.translate.set(cacheId, translations);
-    res.json({ translations });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.listen(PORT, () => {
-  console.log(`LyricFlow running at http://localhost:${PORT}`);
-});
-<!DOCTYPE html>
+const HTML_APP = `<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LyricFlow Direct — Nghe nhạc & Lyric Song ngữ</title>
+  <title>LyricFlow Direct</title>
   <style>
     :root {
       --bg: url("https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1600&q=80");
-      --glass: rgba(15, 18, 26, 0.66);
-      --glass-2: rgba(255, 255, 255, 0.06);
+      --glass: rgba(15, 18, 26, 0.68);
       --border: rgba(255, 255, 255, 0.12);
       --text: #f4f7fb;
       --muted: rgba(244, 247, 251, 0.62);
       --accent: #38bdf8;
       --accent-bg: rgba(56, 189, 248, 0.16);
     }
-
     * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: var(--text);
-      background: #090b10;
-    }
-
-    .backdrop {
-      position: fixed;
-      inset: 0;
-      background-image: var(--bg);
-      background-size: cover;
-      background-position: center;
-      filter: blur(28px) saturate(1.2) brightness(0.45);
-      transform: scale(1.1);
-      z-index: -1;
-      transition: background-image 0.45s ease;
-    }
-
-    .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 24px 18px 40px;
-    }
-
-    .search-bar {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .search-bar input {
-      flex: 1;
-      padding: 13px 16px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--glass);
-      color: var(--text);
-      font-size: 0.98rem;
-      outline: none;
-      backdrop-filter: blur(16px);
-    }
-
-    button {
-      border: 1px solid var(--border);
-      background: var(--glass-2);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    button:hover { background: rgba(255, 255, 255, 0.14); }
-    button.primary {
-      background: var(--accent);
-      color: #061018;
-      border: none;
-      font-weight: 700;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 920px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: var(--glass);
-      backdrop-filter: blur(20px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-    }
-
-    .player-box {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #000;
-      margin-bottom: 14px;
-    }
-
-    .player-box iframe, #ytPlayer {
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
+    body { margin: 0; min-height: 100vh; font-family: system-ui, -apple-system, sans-serif; color: var(--text); background: #090b10; }
+    .backdrop { position: fixed; inset: 0; background: var(--bg) center/cover; filter: blur(28px) saturate(1.2) brightness(0.45); transform: scale(1.1); z-index: -1; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 18px 40px; }
+    .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+    .search-bar input { flex: 1; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--border); background: var(--glass); color: var(--text); font-size: 0.98rem; outline: none; }
+    button { border: 1px solid var(--border); background: rgba(255,255,255,0.07); color: var(--text); border-radius: 12px; padding: 10px 16px; cursor: pointer; }
+    button.primary { background: var(--accent); color: #061018; border: none; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+    .panel { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+    .player-box { width: 100%; aspect-ratio: 16/9; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 14px; }
+    #ytPlayer { width: 100%; height: 100%; border: 0; }
     .title { margin: 0 0 4px; font-size: 1.12rem; font-weight: 700; }
     .artist { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
-
-    .results {
-      margin-top: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-
-    .result-item {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      padding: 8px;
-      border-radius: 12px;
-      cursor: pointer;
-      border: 1px solid transparent;
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .result-item:hover { background: rgba(255, 255, 255, 0.09); }
+    .results { display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto; }
+    .result-item { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 12px; cursor: pointer; background: rgba(255,255,255,0.03); border: 1px solid transparent; }
     .result-item.active { border-color: var(--accent); background: var(--accent-bg); }
-
-    .result-item img {
-      width: 64px;
-      height: 44px;
-      object-fit: cover;
-      border-radius: 8px;
-      flex-shrink: 0;
-    }
-
-    .result-title { font-size: 0.88rem; font-weight: 600; line-height: 1.3; }
+    .result-item img { width: 64px; height: 44px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+    .result-title { font-size: 0.88rem; font-weight: 600; }
     .result-sub { font-size: 0.78rem; color: var(--muted); }
-
-    .lyric-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 12px;
-    }
-
+    .lyric-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
     .status { font-size: 0.82rem; color: var(--muted); }
-
-    .lyrics {
-      max-height: 68vh;
-      overflow-y: auto;
-      padding-right: 6px;
-    }
-
-    .line {
-      padding: 11px 14px;
-      border-radius: 12px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      opacity: 0.68;
-      border: 1px solid transparent;
-      transition: background 0.18s, opacity 0.18s;
-    }
-
-    .line:hover { opacity: 0.95; background: rgba(255, 255, 255, 0.05); }
-    .line.active { opacity: 1; background: var(--accent-bg); border-color: rgba(56, 189, 248, 0.4); }
-
+    .lyrics { max-height: 68vh; overflow-y: auto; padding-right: 6px; }
+    .line { padding: 11px 14px; border-radius: 12px; margin-bottom: 8px; cursor: pointer; opacity: 0.68; border: 1px solid transparent; }
+    .line.active { opacity: 1; background: var(--accent-bg); border-color: rgba(56,189,248,0.4); }
     .orig { font-size: 1.03rem; font-weight: 600; line-height: 1.45; }
     .vi { margin-top: 4px; font-size: 0.94rem; color: var(--accent); line-height: 1.45; }
   </style>
 </head>
 <body>
   <div class="backdrop" id="backdrop"></div>
-
   <div class="wrap">
     <form class="search-bar" id="searchForm">
       <input id="searchInput" type="text" placeholder="Nhập tên bài hát / nghệ sĩ (VD: IU Blueming, YOASOBI Idol)..." required />
       <button class="primary" type="submit">Tìm & Nghe</button>
     </form>
-
     <div class="grid">
       <section class="panel">
-        <div class="player-box">
-          <div id="ytPlayer"></div>
-        </div>
+        <div class="player-box"><div id="ytPlayer"></div></div>
         <h1 class="title" id="curTitle">Chọn một bài hát để bắt đầu</h1>
-        <p class="artist" id="curArtist">Nguồn trực tiếp qua YouTube IFrame + LRCLIB</p>
-
+        <p class="artist" id="curArtist">YouTube IFrame + LRCLIB + Gemini</p>
         <div class="results" id="results"></div>
       </section>
-
       <section class="panel">
         <div class="lyric-top">
-          <div>
-            <strong>Lyric Song ngữ</strong>
-            <div class="status" id="status">Chưa tải lyric</div>
-          </div>
+          <div><strong>Lyric Song ngữ</strong><div class="status" id="status">Chưa tải lyric</div></div>
           <div style="display:flex; gap:8px;">
             <button id="translateBtn" type="button">Dịch lại tiếng Việt</button>
             <button id="toggleViBtn" type="button">Ẩn/Hiện Việt</button>
@@ -413,53 +87,32 @@ app.listen(PORT, () => {
       </section>
     </div>
   </div>
-
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    let ytPlayer = null;
-    let ytReady = false;
-    let lines = []; // { time: number|null, orig: string, vi: string }
-    let activeIdx = -1;
-    let showVi = true;
-    let currentTrack = null;
-
+    let ytPlayer = null, ytReady = false, lines = [], activeIdx = -1, showVi = true, currentTrack = null;
     const statusEl = document.getElementById("status");
     const lyricsEl = document.getElementById("lyrics");
     const resultsEl = document.getElementById("results");
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 
-    window.onYouTubeIframeAPIReady = function () {
+    window.onYouTubeIframeAPIReady = () => {
       ytPlayer = new YT.Player("ytPlayer", {
-        height: "100%",
-        width: "100%",
+        height: "100%", width: "100%",
         playerVars: { rel: 0, modestbranding: 1 },
-        events: {
-          onReady: () => { ytReady = true; }
-        }
+        events: { onReady: () => { ytReady = true; } }
       });
     };
 
     function parseSyncedLrc(lrc) {
-      const rx = /^\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\]\s*(.*)$/;
-      return lrc
-        .split(/\r?\n/)
-        .map((row) => {
-          const m = row.trim().match(rx);
-          if (!m) return null;
-          return {
-            time: parseInt(m[1], 10) * 60 + parseFloat(m[2]),
-            orig: m[3] || "",
-            vi: ""
-          };
-        })
-        .filter((x) => x && x.orig);
+      const rx = /^\\[(\\d{1,2}):(\\d{2}(?:\\.\\d{1,3})?)\\]\\s*(.*)$/;
+      return lrc.split(/\\r?\\n/).map((row) => {
+        const m = row.trim().match(rx);
+        return m ? { time: parseInt(m[1], 10) * 60 + parseFloat(m[2]), orig: m[3] || "", vi: "" } : null;
+      }).filter((x) => x && x.orig);
     }
 
     function parsePlainLyrics(plain) {
-      return plain
-        .split(/\r?\n/)
-        .map((s) => s.trim())
-        .filter(Boolean)
-        .map((orig) => ({ time: null, orig, vi: "" }));
+      return plain.split(/\\r?\\n/).map((s) => s.trim()).filter(Boolean).map((orig) => ({ time: null, orig, vi: "" }));
     }
 
     function renderLyrics() {
@@ -467,24 +120,15 @@ app.listen(PORT, () => {
       lines.forEach((item, idx) => {
         const div = document.createElement("div");
         div.className = "line" + (idx === activeIdx ? " active" : "");
-        div.innerHTML = `
-          <div class="orig">${escapeHtml(item.orig)}</div>
-          ${showVi ? `<div class="vi">${escapeHtml(item.vi || "Đang chờ dịch...")}</div>` : ""}
-        `;
-        div.addEventListener("click", () => {
+        div.innerHTML = \`<div class="orig">\${esc(item.orig)}</div>\${showVi ? \`<div class="vi">\${esc(item.vi || "Đang chờ dịch...")}</div>\` : ""}\`;
+        div.onclick = () => {
           if (item.time !== null && ytReady && ytPlayer?.seekTo) {
             ytPlayer.seekTo(item.time, true);
             ytPlayer.playVideo();
           }
-        });
+        };
         lyricsEl.appendChild(div);
       });
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
     }
 
     async function translateCurrentLines() {
@@ -493,110 +137,61 @@ app.listen(PORT, () => {
       const res = await fetch("/api/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          trackKey: currentTrack.videoId,
-          lines: lines.map((l) => l.orig)
-        })
+        body: JSON.stringify({ trackKey: currentTrack.videoId, lines: lines.map((l) => l.orig) })
       });
       const data = await res.json();
-      if (!res.ok) {
-        statusEl.textContent = data.error || "Lỗi dịch";
-        return;
-      }
-      (data.translations || []).forEach((t, i) => {
-        if (lines[i]) lines[i].vi = t || "";
-      });
+      if (!res.ok) return (statusEl.textContent = data.error || "Lỗi dịch");
+      (data.translations || []).forEach((t, i) => { if (lines[i]) lines[i].vi = t || ""; });
       renderLyrics();
-      statusEl.textContent = `Đã dịch ${lines.length} dòng.`;
+      statusEl.textContent = \`Đã dịch \${lines.length} dòng.\`;
     }
 
     async function selectTrack(item) {
-      currentTrack = item;
-      activeIdx = -1;
+      currentTrack = item; activeIdx = -1;
       document.getElementById("curTitle").textContent = item.title;
       document.getElementById("curArtist").textContent = item.artist || item.channel;
-      if (item.thumbnail) {
-        document.getElementById("backdrop").style.backgroundImage = `url("${item.thumbnail}")`;
-      }
-
-      document.querySelectorAll(".result-item").forEach((el) => {
-        el.classList.toggle("active", el.dataset.id === item.videoId);
-      });
-
-      if (ytReady && ytPlayer?.loadVideoById) {
-        ytPlayer.loadVideoById(item.videoId);
-      }
+      if (item.thumbnail) document.getElementById("backdrop").style.backgroundImage = \`url("\${item.thumbnail}")\`;
+      document.querySelectorAll(".result-item").forEach((el) => el.classList.toggle("active", el.dataset.id === item.videoId));
+      if (ytReady && ytPlayer?.loadVideoById) ytPlayer.loadVideoById(item.videoId);
 
       statusEl.textContent = "Đang tải lyric...";
-      const r = await fetch(`/api/lyrics?title=${encodeURIComponent(item.title)}&artist=${encodeURIComponent(item.artist)}`);
-      const data = await r.json();
-
-      if (data.syncedLyrics) {
-        lines = parseSyncedLrc(data.syncedLyrics);
-        statusEl.textContent = `Đã có lyric đồng bộ (${lines.length} dòng).`;
-      } else if (data.plainLyrics) {
-        lines = parsePlainLyrics(data.plainLyrics);
-        statusEl.textContent = `Có lyric thường (không timestamp, ${lines.length} dòng).`;
-      } else {
-        lines = [];
-        statusEl.textContent = "Không tìm thấy lyric khớp bài này.";
-      }
-
+      const data = await (await fetch(\`/api/lyrics?title=\${encodeURIComponent(item.title)}&artist=\${encodeURIComponent(item.artist)}\`)).json();
+      if (data.syncedLyrics) { lines = parseSyncedLrc(data.syncedLyrics); statusEl.textContent = \`Lyric đồng bộ (\${lines.length} dòng).\`; }
+      else if (data.plainLyrics) { lines = parsePlainLyrics(data.plainLyrics); statusEl.textContent = \`Lyric thường (\${lines.length} dòng).\`; }
+      else { lines = []; statusEl.textContent = "Không tìm thấy lyric."; }
       renderLyrics();
       if (lines.length) translateCurrentLines();
     }
 
-    document.getElementById("searchForm").addEventListener("submit", async (e) => {
+    document.getElementById("searchForm").onsubmit = async (e) => {
       e.preventDefault();
       const q = document.getElementById("searchInput").value.trim();
       if (!q) return;
-      resultsEl.innerHTML = `<div class="status">Đang tìm...</div>`;
-
-      const r = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      resultsEl.innerHTML = '<div class="status">Đang tìm...</div>';
+      const r = await fetch(\`/api/search?q=\${encodeURIComponent(q)}\`);
       const data = await r.json();
-      if (!resOk(r, data)) return;
-
+      if (!r.ok) return (resultsEl.innerHTML = \`<div class="status">\${esc(data.error || "Lỗi tìm kiếm")}</div>\`);
       resultsEl.innerHTML = "";
       (data.items || []).forEach((item, i) => {
         const div = document.createElement("div");
         div.className = "result-item";
         div.dataset.id = item.videoId;
-        div.innerHTML = `
-          <img src="${item.thumbnail}" alt="" />
-          <div>
-            <div class="result-title">${escapeHtml(item.title)}</div>
-            <div class="result-sub">${escapeHtml(item.artist || item.channel)}</div>
-          </div>
-        `;
-        div.addEventListener("click", () => selectTrack(item));
+        div.innerHTML = \`<img src="\${item.thumbnail}" alt="" /><div><div class="result-title">\${esc(item.title)}</div><div class="result-sub">\${esc(item.artist || item.channel)}</div></div>\`;
+        div.onclick = () => selectTrack(item);
         resultsEl.appendChild(div);
         if (i === 0) selectTrack(item);
       });
-    });
+    };
 
-    function resOk(r, data) {
-      if (!r.ok) {
-        resultsEl.innerHTML = `<div class="status">${escapeHtml(data.error || "Lỗi tìm kiếm")}</div>`;
-        return false;
-      }
-      return true;
-    }
+    document.getElementById("translateBtn").onclick = translateCurrentLines;
+    document.getElementById("toggleViBtn").onclick = () => { showVi = !showVi; renderLyrics(); };
 
-    document.getElementById("translateBtn").addEventListener("click", translateCurrentLines);
-    document.getElementById("toggleViBtn").addEventListener("click", () => {
-      showVi = !showVi;
-      renderLyrics();
-    });
-
-    // Đồng bộ highlight lyric theo thời gian YouTube
     setInterval(() => {
       if (!ytReady || !ytPlayer?.getCurrentTime || !lines.length) return;
       if (ytPlayer.getPlayerState?.() !== YT.PlayerState.PLAYING) return;
       const t = ytPlayer.getCurrentTime();
       let idx = -1;
-      for (let i = 0; i < lines.length; i++) {
-        if (lines[i].time !== null && t >= lines[i].time) idx = i;
-      }
+      for (let i = 0; i < lines.length; i++) if (lines[i].time !== null && t >= lines[i].time) idx = i;
       if (idx !== -1 && idx !== activeIdx) {
         activeIdx = idx;
         const nodes = lyricsEl.querySelectorAll(".line");
@@ -606,4 +201,105 @@ app.listen(PORT, () => {
     }, 300);
   </script>
 </body>
-</html>
+</html>`;
+
+fs.writeFileSync(indexPath, HTML_APP, "utf8");
+app.use(express.static(publicDir));
+
+const cache = { search: new Map(), lyrics: new Map(), translate: new Map() };
+const cleanArtist = (s = "") => s.replace(/\s*-\s*Topic$/i, "").replace(/\s*Official\s*(Music\s*)?Video$/i, "").replace(/\s*VEVO$/i, "").trim();
+
+app.get("/api/search", async (req, res) => {
+  try {
+    const q = (req.query.q || "").trim();
+    if (!q) return res.json({ items: [] });
+    if (cache.search.has(q)) return res.json({ items: cache.search.get(q) });
+    if (!YT_KEY) return res.status(500).json({ error: "Thiếu YOUTUBE_API_KEY trong .env" });
+
+    const url = new URL("https://www.googleapis.com/youtube/v3/search");
+    url.searchParams.set("part", "snippet");
+    url.searchParams.set("type", "video");
+    url.searchParams.set("videoCategoryId", "10");
+    url.searchParams.set("maxResults", "8");
+    url.searchParams.set("q", q);
+    url.searchParams.set("key", YT_KEY);
+
+    const r = await fetch(url);
+    const data = await r.json();
+    if (!r.ok) return res.status(r.status).json({ error: data?.error?.message || "YouTube API lỗi" });
+
+    const items = (data.items || []).map((it) => ({
+      videoId: it.id?.videoId,
+      title: it.snippet?.title || "",
+      artist: cleanArtist(it.snippet?.channelTitle || ""),
+      channel: it.snippet?.channelTitle || "",
+      thumbnail: it.snippet?.thumbnails?.high?.url || it.snippet?.thumbnails?.medium?.url || ""
+    }));
+    cache.search.set(q, items);
+    res.json({ items });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/lyrics", async (req, res) => {
+  try {
+    const title = (req.query.title || "").trim();
+    const artist = (req.query.artist || "").trim();
+    const key = `${title}__${artist}`.toLowerCase();
+    if (cache.lyrics.has(key)) return res.json(cache.lyrics.get(key));
+
+    const r = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(`${title} ${artist}`.trim())}`, {
+      headers: { "User-Agent": "LyricFlow/1.0 (local dev)" }
+    });
+    const list = r.ok ? await r.json() : [];
+    const best = Array.isArray(list) ? list.find((x) => x.syncedLyrics) || list[0] || {} : {};
+    const payload = { syncedLyrics: best.syncedLyrics || "", plainLyrics: best.plainLyrics || "" };
+    cache.lyrics.set(key, payload);
+    res.json(payload);
+  } catch {
+    res.json({ syncedLyrics: "", plainLyrics: "" });
+  }
+});
+
+app.post("/api/translate", async (req, res) => {
+  try {
+    const { trackKey = "", lines = [] } = req.body || {};
+    if (!Array.isArray(lines) || !lines.length) return res.json({ translations: [] });
+    const cacheId = `${trackKey}::${lines.join("\n")}`;
+    if (cache.translate.has(cacheId)) return res.json({ translations: cache.translate.get(cacheId) });
+    if (!GEMINI_KEY) return res.status(500).json({ error: "Thiếu GEMINI_API_KEY trong .env" });
+
+    const prompt = [
+      "Dịch từng dòng lời bài hát sang tiếng Việt tự nhiên, sát nghĩa, giữ sắc thái/ẩn dụ, không giải thích.",
+      "Trả về ĐÚNG một JSON array cùng độ dài mảng đầu vào.",
+      JSON.stringify(lines)
+    ].join("\n");
+
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_KEY)}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" }
+        })
+      }
+    );
+    const data = await r.json();
+    if (!r.ok) return res.status(r.status).json({ error: data?.error?.message || "Gemini API lỗi" });
+
+    let translations = [];
+    try { translations = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "[]"); } catch {}
+    if (!Array.isArray(translations) || translations.length !== lines.length) {
+      translations = lines.map((_, i) => translations[i] || "");
+    }
+    cache.translate.set(cacheId, translations);
+    res.json({ translations });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.listen(PORT, () => console.log(`LyricFlow running at http://localhost:${PORT}`));
