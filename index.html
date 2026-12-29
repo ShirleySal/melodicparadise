@@ -140,4 +140,229 @@
     .tab-panel.active { display: block; }
     .summary-box { font-size: 13.5px; line-height: 1.6; color: var(--ink); margin-bottom: 10px; }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
-    .chip { padding: 5px 10px; border-radius: 999px; font-size:
+    .chip { padding: 5px 10px; border-radius: 999px; font-size: 12px; background: var(--bg); border: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="banner">
+    <div class="brand"><h1>🎵 Melodic Paradise</h1><p>Học tiếng Anh qua bài hát</p></div>
+    <div class="controls">
+      <input id="url" placeholder="Dán link YouTube…" />
+      <button id="load">Mở video</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="tool-group"><span class="tool-label">Giao diện</span><div class="swatch-wrap" id="themes"></div></div>
+    <div class="tool-group">
+      <span class="tool-label">Hiển thị</span>
+      <select id="mode"><option value="">Anh + Việt</option><option value="mode-en">Chỉ tiếng Anh</option><option value="mode-vi">Chỉ tiếng Việt</option></select>
+      <button class="ghost mini-btn" id="smaller">A−</button><button class="ghost mini-btn" id="bigger">A+</button>
+    </div>
+    <div class="tool-group">
+      <span class="tool-label">Lệch lời</span>
+      <button class="ghost mini-btn" id="offDown">−0.5s</button><span class="offset-badge" id="offset">0.0s</span><button class="ghost mini-btn" id="offUp">+0.5s</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <section class="box">
+      <div class="video-frame"><div id="player"></div><div class="video-empty" id="empty">Dán link YouTube để bắt đầu</div></div>
+      <div class="player-bar">
+        <button class="ghost" id="back">⏪ 5s</button><button class="ghost" id="play">⏯</button>
+        <button class="ghost" id="ab">Lặp A-B</button><button class="ghost" id="speed">1x</button>
+      </div>
+      <div class="meta"><strong id="title">Chưa có bài hát</strong></div>
+      <div class="history">
+        <div class="history-head"><span class="tool-label">Đã xem</span><button class="ghost mini-btn" id="clear">Xóa</button></div>
+        <div class="history-list" id="history"></div>
+      </div>
+    </section>
+
+    <section class="box">
+      <div class="lyric-header">
+        <span class="status" id="status">Thêm lời bài hát ở ô bên dưới.</span>
+        <input class="search-box" id="search" placeholder="Tìm trong lời…" />
+      </div>
+      <div class="lyrics" id="lyrics"></div>
+      <div class="insights">
+        <div class="tabs"><button class="ghost on" data-tab="edit">Nhập lời</button><button class="ghost" data-tab="note">Ghi chú từ vựng</button></div>
+        <div class="tab-panel active" id="tab-edit">
+          <div class="summary-box">Mỗi dòng theo dạng: <b>[phút:giây] tiếng Anh | tiếng Việt</b></div>
+          <textarea id="raw" placeholder="[00:05] Hello, my friend | Xin chào bạn tôi&#10;[00:10] How are you today? | Hôm nay bạn thế nào?"></textarea>
+          <div class="chips"><button id="apply">Áp dụng lời</button></div>
+        </div>
+        <div class="tab-panel" id="tab-note"><textarea id="note" placeholder="Từ mới, ngữ pháp…"></textarea></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let player, ready = false, videoId = "", lines = [], offset = 0, active = -1;
+let abState = 0, a = 0, b = 0, size = store.get("mp_size", 15);
+
+function parseId(s) {
+  s = s.trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([\w-]{11})/);
+  return m ? m[1] : null;
+}
+function setStatus(msg, err) { $("status").textContent = msg; $("status").classList.toggle("err", !!err); }
+const fmt = t => String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+
+function parseLyrics(text) {
+  return text.split("\n").map(l => {
+    const m = l.match(/^\s*\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);
+    if (!m) return null;
+    const [en, ...vi] = m[3].split("|");
+    return { t: +m[1] * 60 + +m[2], en: en.trim(), vi: vi.join("|").trim() };
+  }).filter(Boolean).sort((x, y) => x.t - y.t);
+}
+
+function render() {
+  const q = $("search").value.trim().toLowerCase();
+  $("lyrics").textContent = "";
+  active = -1;
+  lines.forEach(line => {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.hidden = !!q && !(line.en + " " + line.vi).toLowerCase().includes(q);
+    row.innerHTML = '<div class="row-top"><div><div class="en"></div><div class="vi"></div></div><span class="time-tag"></span></div>';
+    row.querySelector(".en").textContent = line.en;
+    row.querySelector(".vi").textContent = line.vi;
+    row.querySelector(".time-tag").textContent = fmt(line.t);
+    row.onclick = () => { if (ready) { player.seekTo(Math.max(0, line.t + offset), true); player.playVideo(); } };
+    $("lyrics").appendChild(row);
+  });
+}
+
+function loadSong() {
+  $("raw").value = store.get("mp_lyric_" + videoId, "");
+  $("note").value = store.get("mp_note_" + videoId, "");
+  lines = parseLyrics($("raw").value);
+  offset = store.get("mp_off_" + videoId, 0);
+  $("offset").textContent = offset.toFixed(1) + "s";
+  abState = 0; $("ab").textContent = "Lặp A-B"; $("ab").classList.remove("on");
+  render();
+  setStatus(lines.length ? lines.length + " câu" : "Bài này chưa có lời. Dán lời ở ô bên dưới.");
+}
+
+function openVideo(id) {
+  videoId = id;
+  $("empty").hidden = true; $("empty").style.display = "none";
+  $("title").textContent = "Đang tải…";
+  loadSong();
+  if (ready) return player.loadVideoById(id);
+  if (player) return; // đang khởi tạo, onReady sẽ mở bài mới nhất
+  if (!window.YT || !YT.Player) return setStatus("Chưa tải được trình phát YouTube, hãy thử lại sau vài giây.", true);
+  player = new YT.Player("player", {
+    videoId: id,
+    playerVars: { playsinline: 1, rel: 0 },
+    events: {
+      onReady: () => { ready = true; if (player.getVideoData().video_id !== videoId) player.loadVideoById(videoId); },
+      onStateChange: saveHistory,
+      onError: () => setStatus("Video này không cho phát nhúng. Hãy thử link khác.", true)
+    }
+  });
+}
+
+function saveHistory() {
+  const title = player.getVideoData().title;
+  if (!title) return;
+  $("title").textContent = title;
+  const list = store.get("mp_history", []).filter(h => h.id !== videoId);
+  list.unshift({ id: videoId, title });
+  store.set("mp_history", list.slice(0, 20));
+  showHistory();
+}
+function showHistory() {
+  $("history").textContent = "";
+  store.get("mp_history", []).forEach(h => {
+    const d = document.createElement("div"); d.className = "hist-item";
+    const s = document.createElement("span"); s.className = "hist-title"; s.textContent = h.title;
+    d.appendChild(s); d.onclick = () => openVideo(h.id); $("history").appendChild(d);
+  });
+}
+
+setInterval(() => {
+  if (!ready) return;
+  const now = player.getCurrentTime();
+  if (abState === 2 && now >= b) player.seekTo(a, true);
+  let i = -1;
+  lines.forEach((l, n) => { if (l.t + offset <= now) i = n; });
+  if (i === active) return;
+  const rows = $("lyrics").children;
+  if (rows[active]) rows[active].classList.remove("active");
+  active = i;
+  const r = rows[i];
+  if (r) {
+    r.classList.add("active");
+    const box = $("lyrics");
+    const delta = r.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    box.scrollBy({ top: delta - box.clientHeight / 2 + r.clientHeight / 2, behavior: "smooth" });
+  }
+}, 250);
+
+$("load").onclick = () => { const id = parseId($("url").value); id ? openVideo(id) : setStatus("Link YouTube không hợp lệ.", true); };
+$("url").onkeydown = e => { if (e.key === "Enter") $("load").click(); };
+$("apply").onclick = () => {
+  lines = parseLyrics($("raw").value);
+  store.set("mp_lyric_" + videoId, $("raw").value);
+  render();
+  setStatus(lines.length ? lines.length + " câu" : "Không đọc được dòng nào. Kiểm tra dạng [00:05].", !lines.length);
+};
+$("note").oninput = () => store.set("mp_note_" + videoId, $("note").value);
+$("search").oninput = render;
+$("back").onclick = () => ready && player.seekTo(Math.max(0, player.getCurrentTime() - 5), true);
+$("play").onclick = () => ready && (player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo());
+$("speed").onclick = () => {
+  if (!ready) return;
+  const list = [0.5, 0.75, 1, 1.25], next = list[(list.indexOf(player.getPlaybackRate()) + 1) % list.length];
+  player.setPlaybackRate(next); $("speed").textContent = next + "x";
+};
+$("ab").onclick = () => {
+  if (!ready) return;
+  if (abState === 0) { a = player.getCurrentTime(); abState = 1; $("ab").textContent = "Chọn B"; }
+  else if (abState === 1 && player.getCurrentTime() > a) { b = player.getCurrentTime(); abState = 2; $("ab").textContent = "Tắt A-B"; }
+  else { abState = 0; $("ab").textContent = "Lặp A-B"; }
+  $("ab").classList.toggle("on", abState > 0);
+};
+function shift(d) { offset += d; $("offset").textContent = offset.toFixed(1) + "s"; store.set("mp_off_" + videoId, offset); }
+$("offDown").onclick = () => shift(-0.5);
+$("offUp").onclick = () => shift(0.5);
+function setSize(n) { size = Math.min(24, Math.max(12, n)); document.documentElement.style.setProperty("--lyric-size", size + "px"); store.set("mp_size", size); }
+$("smaller").onclick = () => setSize(size - 1);
+$("bigger").onclick = () => setSize(size + 1);
+$("mode").onchange = () => $("lyrics").className = "lyrics " + $("mode").value;
+$("clear").onclick = () => { store.set("mp_history", []); showHistory(); };
+
+document.querySelectorAll("[data-tab]").forEach(btn => btn.onclick = () => {
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === btn));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab));
+});
+
+const themes = { "": "#e0a96d", "velvet-plum": "#e5989b", "ocean-cyan": "#56cfe1", "sunset-amber": "#ff9f43" };
+function setTheme(name) {
+  document.body.dataset.theme = name; store.set("mp_theme", name);
+  [...$("themes").children].forEach(s => s.classList.toggle("active", s.dataset.name === name));
+}
+Object.entries(themes).forEach(([name, color]) => {
+  const s = document.createElement("button");
+  s.className = "swatch"; s.style.background = color; s.dataset.name = name; s.title = name || "mặc định";
+  s.onclick = () => setTheme(name); $("themes").appendChild(s);
+});
+
+setTheme(store.get("mp_theme", ""));
+setSize(size);
+showHistory();
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
