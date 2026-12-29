@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Melodic Paradise v4</title>
+  <title>Melodic Paradise v5</title>
   <style>
     :root {
       --bg: #171d1c;
@@ -17,225 +17,126 @@
       --accent-2-dim: rgba(217, 138, 126, 0.16);
       --line: #364541;
       --ok: #7ec8a3;
-      --warn: #f0b86e;
       --lyric-size: 15px;
       --glow-1: rgba(217, 138, 126, 0.22);
       --glow-2: rgba(224, 169, 109, 0.20);
     }
 
-    /* Các bảng màu nâng cấp */
     [data-theme="velvet-plum"] {
-      --bg: #17131d;
-      --surface: #221b2b;
-      --surface-2: #2d243a;
-      --ink: #f6effc;
-      --sub: #b7aac9;
-      --accent: #e5989b;
-      --accent-dim: rgba(229, 152, 155, 0.18);
-      --accent-2: #b5838d;
-      --accent-2-dim: rgba(181, 131, 141, 0.18);
-      --line: #413452;
-      --glow-1: rgba(229, 152, 155, 0.22);
-      --glow-2: rgba(155, 114, 207, 0.20);
+      --bg: #17131d; --surface: #221b2b; --surface-2: #2d243a;
+      --ink: #f6effc; --sub: #b7aac9; --accent: #e5989b;
+      --accent-dim: rgba(229, 152, 155, 0.18); --accent-2: #b5838d;
+      --accent-2-dim: rgba(181, 131, 141, 0.18); --line: #413452;
+      --glow-1: rgba(229, 152, 155, 0.22); --glow-2: rgba(155, 114, 207, 0.20);
     }
-
     [data-theme="ocean-cyan"] {
-      --bg: #0f1b22;
-      --surface: #162731;
-      --surface-2: #1f3542;
-      --ink: #eaf6fa;
-      --sub: #9cb7c4;
-      --accent: #56cfe1;
-      --accent-dim: rgba(86, 207, 225, 0.16);
-      --accent-2: #72efdd;
-      --accent-2-dim: rgba(114, 239, 221, 0.16);
-      --line: #2d4c5e;
-      --glow-1: rgba(86, 207, 225, 0.22);
-      --glow-2: rgba(100, 223, 223, 0.18);
+      --bg: #0f1b22; --surface: #162731; --surface-2: #1f3542;
+      --ink: #eaf6fa; --sub: #9cb7c4; --accent: #56cfe1;
+      --accent-dim: rgba(86, 207, 225, 0.16); --accent-2: #72efdd;
+      --accent-2-dim: rgba(114, 239, 221, 0.16); --line: #2d4c5e;
+      --glow-1: rgba(86, 207, 225, 0.22); --glow-2: rgba(100, 223, 223, 0.18);
     }
-
     [data-theme="sunset-amber"] {
-      --bg: #1d1512;
-      --surface: #291e19;
-      --surface-2: #382922;
-      --ink: #fdf3ea;
-      --sub: #cbb5a7;
-      --accent: #ff9f43;
-      --accent-dim: rgba(255, 159, 67, 0.18);
-      --accent-2: #ff6b6b;
-      --accent-2-dim: rgba(255, 107, 107, 0.16);
-      --line: #4d3930;
-      --glow-1: rgba(255, 107, 107, 0.22);
-      --glow-2: rgba(255, 159, 67, 0.22);
+      --bg: #1d1512; --surface: #291e19; --surface-2: #382922;
+      --ink: #fdf3ea; --sub: #cbb5a7; --accent: #ff9f43;
+      --accent-dim: rgba(255, 159, 67, 0.18); --accent-2: #ff6b6b;
+      --accent-2-dim: rgba(255, 107, 107, 0.16); --line: #4d3930;
+      --glow-1: rgba(255, 107, 107, 0.22); --glow-2: rgba(255, 159, 67, 0.22);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      color: var(--ink);
+      min-height: 100vh; color: var(--ink);
       background:
         radial-gradient(950px 520px at 88% -10%, var(--glow-1), transparent 60%),
         radial-gradient(850px 520px at 10% 0%, var(--glow-2), transparent 55%),
         var(--bg);
-      padding: 18px;
-      transition: background 0.35s ease, color 0.25s ease;
+      padding: 18px; transition: background 0.35s ease, color 0.25s ease;
     }
-
-    .app { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .app { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 
     .banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
       background: linear-gradient(125deg, var(--surface-2), var(--surface));
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 15px 20px;
+      border: 1px solid var(--line); border-radius: 18px; padding: 15px 20px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.22);
     }
     .brand h1 {
-      font-size: 21px;
-      letter-spacing: 0.3px;
+      font-size: 21px; letter-spacing: 0.3px;
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .brand p { font-size: 12.5px; color: var(--sub); margin-top: 2px; }
-
     .controls { display: flex; gap: 8px; flex: 1; min-width: 280px; max-width: 760px; flex-wrap: wrap; }
-    input, select {
-      padding: 10px 13px;
-      border-radius: 11px;
-      border: 1px solid var(--line);
-      background: var(--bg);
-      color: var(--ink);
-      outline: none;
-      font-size: 13.5px;
+
+    input, select, textarea {
+      padding: 10px 13px; border-radius: 11px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--ink); outline: none; font-size: 13.5px; font-family: inherit;
     }
     input { flex: 1; min-width: 210px; }
-    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+    textarea { width: 100%; min-height: 96px; resize: vertical; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
 
     button {
-      padding: 10px 14px;
-      border-radius: 11px;
-      border: 0;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 13px;
-      background: var(--accent);
-      color: #16120e;
-      transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease;
+      padding: 10px 14px; border-radius: 11px; border: 0; cursor: pointer;
+      font-weight: 700; font-size: 13px; background: var(--accent); color: #16120e;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
     button:hover { transform: translateY(-1px); opacity: 0.95; }
-    button:active { transform: translateY(0); }
-    button.ghost {
-      background: var(--bg);
-      color: var(--ink);
-      border: 1px solid var(--line);
-      font-weight: 600;
-    }
-    button.ghost.on {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-dim);
-    }
+    button.ghost { background: var(--bg); color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
+    button.ghost.on { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+    button.link-btn { text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
 
-    /* Thanh công cụ phụ */
     .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
     }
     .tool-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
     .tool-label { font-size: 12px; color: var(--sub); font-weight: 600; }
     .swatch-wrap { display: flex; align-items: center; gap: 6px; }
-    .swatch {
-      width: 22px; height: 22px; border-radius: 50%;
-      border: 2px solid rgba(255,255,255,0.22);
-      cursor: pointer; padding: 0;
-    }
+    .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.22); cursor: pointer; padding: 0; }
     .swatch.active { outline: 2px solid var(--ink); outline-offset: 2px; }
     .mini-btn { padding: 6px 10px; font-size: 12px; border-radius: 9px; }
     .offset-badge {
       font-size: 12px; padding: 5px 9px; border-radius: 8px;
-      background: var(--bg); border: 1px solid var(--line); color: var(--accent);
-      font-variant-numeric: tabular-nums;
+      background: var(--bg); border: 1px solid var(--line); color: var(--accent); font-variant-numeric: tabular-nums;
     }
 
     .layout { display: grid; grid-template-columns: 390px 1fr; gap: 16px; }
     @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
 
-    .box {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 16px;
-    }
-    .video-frame {
-      position: relative; width: 100%; padding-top: 56.25%;
-      border-radius: 12px; overflow: hidden; background: #0d1110; border: 1px solid var(--line);
-    }
+    .box { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+    .video-frame { position: relative; width: 100%; padding-top: 56.25%; border-radius: 12px; overflow: hidden; background: #0d1110; border: 1px solid var(--line); }
     #player { position: absolute; inset: 0; width: 100%; height: 100%; }
-
-    .player-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
+    .player-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
     .meta { margin-top: 12px; font-size: 13px; color: var(--sub); line-height: 1.55; }
     .meta strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 4px; }
 
     .history { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
     .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .history-list { display: flex; flex-direction: column; gap: 6px; max-height: 170px; overflow-y: auto; }
+    .history-list { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; }
     .hist-item {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; border-radius: 10px; background: var(--surface-2);
-      font-size: 12.5px; cursor: pointer; border: 1px solid transparent;
+      padding: 8px 10px; border-radius: 10px; background: var(--surface-2); font-size: 12.5px; cursor: pointer; border: 1px solid transparent;
     }
     .hist-item:hover { border-color: var(--accent); }
     .hist-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
 
-    .lyric-header {
-      display: flex; justify-content: space-between; align-items: center;
-      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
-    }
+    .lyric-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .status { font-size: 13px; color: var(--sub); }
     .search-box { min-width: 190px; max-width: 260px; padding: 7px 11px; font-size: 12.5px; }
 
-    .lyrics { max-height: 70vh; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 4px; }
+    .lyrics { max-height: 54vh; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 4px; }
     .row {
-      background: var(--surface-2);
-      border: 1px solid transparent;
-      border-left: 3px solid transparent;
-      border-radius: 12px;
-      padding: 11px 14px;
-      cursor: pointer;
-      transition: background 0.18s ease, border-color 0.18s ease;
+      background: var(--surface-2); border: 1px solid transparent; border-left: 3px solid transparent;
+      border-radius: 12px; padding: 11px 14px; cursor: pointer; transition: background 0.18s ease, border-color 0.18s ease;
     }
     .row:hover { border-color: var(--line); }
-    .row.active {
-      border-color: var(--accent);
-      border-left-color: var(--accent);
-      background: var(--accent-dim);
-    }
+    .row.active { border-color: var(--accent); border-left-color: var(--accent); background: var(--accent-dim); }
     .row.ab-mark { border-left-color: var(--accent-2); background: var(--accent-2-dim); }
     .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .time-tag {
-      font-size: 11px; color: var(--sub); font-variant-numeric: tabular-nums;
-      background: var(--bg); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line);
-      flex-shrink: 0;
-    }
+    .time-tag { font-size: 11px; color: var(--sub); font-variant-numeric: tabular-nums; background: var(--bg); padding: 2px 6px; border-radius: 6px; border: 1px solid var(--line); flex-shrink: 0; }
     .en { font-size: var(--lyric-size); font-weight: 600; color: var(--ink); line-height: 1.4; }
     .vi { font-size: calc(var(--lyric-size) - 1px); color: var(--accent); margin-top: 5px; font-style: italic; line-height: 1.4; }
     .row.inst .vi { color: var(--accent-2); font-style: normal; }
@@ -243,18 +144,40 @@
     .edit { background: transparent; color: var(--sub); padding: 2px 8px; font-size: 11.5px; border: 1px solid var(--line); }
     .edit:hover { color: var(--ink); border-color: var(--accent); }
 
-    /* Chế độ hiển thị Vietsub */
     .mode-en .vi { display: none; }
     .mode-vi .en { display: none; }
     .mode-vi .vi { font-style: normal; font-size: var(--lyric-size); font-weight: 600; margin-top: 0; }
+
+    /* Khu vực Ý nghĩa & Thông tin bài hát */
+    .insights { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tab-panel { display: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+    .tab-panel.active { display: block; }
+    .summary-box { font-size: 13.5px; line-height: 1.6; color: var(--ink); margin-bottom: 10px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .chip {
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+      background: var(--bg); color: var(--sub); border: 1px solid var(--line);
+    }
+    .chip.on { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 12px; }
+    .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 11px; padding: 10px; }
+    .stat small { display: block; color: var(--sub); font-size: 11.5px; }
+    .stat strong { font-size: 15px; color: var(--accent); margin-top: 3px; display: block; }
+    .vocab-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; max-height: 220px; overflow-y: auto; }
+    .vocab-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 13px;
+    }
+    .ext-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   </style>
 </head>
 <body data-theme="moss-amber">
   <div class="app">
     <div class="banner">
       <div class="brand">
-        <h1>Melodic Paradise v4</h1>
-        <p>Đa bảng màu · Đồng bộ nhịp · Lặp A-B · Xuất LRC</p>
+        <h1>Melodic Paradise v5</h1>
+        <p>Đa bảng màu · Đồng bộ nhịp · Ý nghĩa &amp; Phân tích bài hát</p>
       </div>
       <div class="controls">
         <input id="urlInput" type="text" placeholder="Dán link YouTube (hoặc ID 11 ký tự) rồi bấm Chạy..." />
@@ -263,7 +186,6 @@
       </div>
     </div>
 
-    <!-- Thanh công cụ nâng cấp -->
     <div class="toolbar">
       <div class="tool-group">
         <span class="tool-label">Bảng màu:</span>
@@ -325,6 +247,65 @@
           <input id="filterInput" class="search-box" type="text" placeholder="Lọc nhanh lời bài hát..." />
         </div>
         <div class="lyrics mode-both" id="lyrics"></div>
+
+        <!-- Mục tùy chọn liên quan đến bài hát -->
+        <div class="insights">
+          <div class="tabs" id="insightTabs">
+            <button class="ghost mini-btn on" data-tab="meaning">Ý nghĩa &amp; Ghi chú</button>
+            <button class="ghost mini-btn" data-tab="context">Hoàn cảnh &amp; Tra cứu</button>
+            <button class="ghost mini-btn" data-tab="vocab">Từ vựng &amp; Sổ tay</button>
+            <button class="ghost mini-btn" data-tab="mood">Mood &amp; Tag</button>
+          </div>
+
+          <div class="tab-panel active" id="tab-meaning">
+            <div class="summary-box" id="autoMeaning">Chưa có dữ liệu lời bài hát để tóm tắt ý nghĩa.</div>
+            <label class="tool-label" for="noteInput">Ghi chú / cảm nhận cá nhân (tự lưu theo bài):</label>
+            <textarea id="noteInput" placeholder="Viết phân tích điệp khúc, ẩn dụ, kỷ niệm gắn với bài hát..."></textarea>
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              <button id="genMeaningBtn" class="mini-btn">Dịch tóm tắt ý nghĩa</button>
+              <button id="saveNoteBtn" class="ghost mini-btn">Lưu ghi chú</button>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-context">
+            <div class="stats-grid" id="songStats">
+              <div class="stat"><small>Số dòng lyric</small><strong id="stLines">0</strong></div>
+              <div class="stat"><small>Dòng nhạc cụ</small><strong id="stInst">0</strong></div>
+              <div class="stat"><small>Thời lượng ước tính</small><strong id="stDur">--:--</strong></div>
+              <div class="stat"><small>Độ phủ Vietsub</small><strong id="stVi">0%</strong></div>
+            </div>
+            <div class="tool-label">Tra cứu thông tin &amp; xuất xứ bên ngoài:</div>
+            <div class="ext-links" id="extLinks">
+              <span style="font-size:12.5px;color:var(--sub)">Tải một bài hát để mở link Genius, Wikipedia và tìm phân tích.</span>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="tab-vocab">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button id="extractVocabBtn" class="mini-btn">Tách từ nổi bật từ lyric</button>
+              <input id="customWordInput" type="text" placeholder="Thêm từ/cụm từ cần nhớ..." style="min-width:170px;padding:7px 11px;" />
+              <button id="addVocabBtn" class="ghost mini-btn">Thêm &amp; dịch</button>
+            </div>
+            <div class="vocab-list" id="vocabList"></div>
+          </div>
+
+          <div class="tab-panel" id="tab-mood">
+            <div class="tool-label">Chọn mood chủ đạo:</div>
+            <div class="chips" id="moodChips">
+              <button class="chip" data-mood="Chill">Chill</button>
+              <button class="chip" data-mood="Thất tình">Thất tình</button>
+              <button class="chip" data-mood="Healing">Healing</button>
+              <button class="chip" data-mood="Pump / Năng lượng">Pump / Năng lượng</button>
+              <button class="chip" data-mood="Hoài niệm">Hoài niệm</button>
+              <button class="chip" data-mood="Lãng mạn">Lãng mạn</button>
+            </div>
+            <label class="tool-label" for="tagInput">Tag tùy chỉnh (phân cách bằng dấu phẩy):</label>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+              <input id="tagInput" type="text" placeholder="vd: lái xe đêm, mưa, acoustic, gym..." />
+              <button id="saveMoodBtn" class="ghost mini-btn">Lưu Mood/Tag</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -332,31 +313,19 @@
   <script>
     let player = null, ytReady = false, pendingVideoId = null;
     let lines = [], timer = null, cacheKey = '', currentMeta = { title: '', author: '', id: '' };
-    let displayMode = 'both'; // both | en | vi
-    let autoScroll = true;
-    let fontSize = 15;
-    let offsetSec = 0;
+    let displayMode = 'both', autoScroll = true, fontSize = 15, offsetSec = 0;
     let loopA = null, loopB = null, loopEnabled = false;
+    let songExtras = { note: '', mood: '', tags: [], vocab: [], autoMeaning: '' };
 
     const s = document.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
     document.head.appendChild(s);
 
-    window.onYouTubeIframeAPIReady = () => {
-      ytReady = true;
-      if (pendingVideoId) initPlayer(pendingVideoId);
-    };
-
+    window.onYouTubeIframeAPIReady = () => { ytReady = true; if (pendingVideoId) initPlayer(pendingVideoId); };
     function initPlayer(id) {
       if (!ytReady || !window.YT?.Player) { pendingVideoId = id; return; }
-      if (player && typeof player.loadVideoById === 'function') {
-        player.loadVideoById(id);
-      } else {
-        player = new YT.Player('player', {
-          videoId: id,
-          playerVars: { autoplay: 1, modestbranding: 1, rel: 0 }
-        });
-      }
+      if (player?.loadVideoById) player.loadVideoById(id);
+      else player = new YT.Player('player', { videoId: id, playerVars: { autoplay: 1, modestbranding: 1, rel: 0 } });
     }
 
     const esc = str => String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
@@ -365,7 +334,7 @@
       if (/^[a-zA-Z0-9_-]{11}$/.test(clean)) return clean;
       return (clean.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/) || [])[1] || null;
     };
-    const isInst = t => t.trim() === '♪' || /^[\(\[]?(ooh|ah|oh|la|na|mm)([,\s]+(ooh|ah|oh|la|na|mm))*[\)\]]?$/i.test(t.trim());
+    const isInst = t => t.trim() === '♪' || /^[\(\[]?(ooh\vert{}ah\vert{}oh\vert{}la\vert{}na\vert{}mm)([,\s]+(ooh\vert{}ah\vert{}oh\vert{}la\vert{}na\vert{}mm))*[\)\]]?$/i.test(t.trim());
     const fmtTime = sec => {
       if (sec == null || Number.isNaN(sec)) return '--:--';
       const sVal = Math.max(0, sec);
@@ -375,7 +344,7 @@
     };
 
     function cleanQuery(title, author) {
-      const t = (title || '').replace(/\(.*?(official|lyric|audio|video|mv|hd|4k).*?\)/gi, '').replace(/\[.*?\]/g, '').replace(/\|.*$/g, '').trim();
+      const t = (title || '').replace(/\(.*?(official\vert{}lyric\vert{}audio\vert{}video\vert{}mv\vert{}hd\vert{}4k).*?\)/gi, '').replace(/\[.*?\]/g, '').replace(/\|.*$/g, '').trim();
       const a = (author || '').replace(/\s*-\s*Topic$/i, '').trim();
       return t.includes(' - ') ? t : (a ? `${a} - ${t}` : t);
     }
@@ -392,11 +361,18 @@
 
     function smoothVi(vi, en) {
       if (isInst(en)) return en.replace(/ooh/gi, 'ù').replace(/oh/gi, 'ồ');
-      let out = (vi || '').trim()
-        .replace(/\b(tôi|mình)\b/gi, 'anh')
-        .replace(/\b(bạn|cậu)\b/gi, 'em')
-        .replace(/\.+$/, '');
+      let out = (vi || '').trim().replace(/\b(tôi|mình)\b/gi, 'anh').replace(/\b(bạn|cậu)\b/gi, 'em').replace(/\.+$/, '');
       return out ? out[0].toUpperCase() + out.slice(1) : '';
+    }
+
+    async function translateText(text) {
+      if (!text.trim()) return '';
+      try {
+        const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&q=${encodeURIComponent(text)}`);
+        if (!r.ok) throw new Error('HTTP');
+        const j = await r.json();
+        return (j?.[0] || []).map(x => x?.[0] || '').join('').trim();
+      } catch { return text; }
     }
 
     async function translateBatch(items) {
@@ -406,305 +382,7 @@
         const chunk = idxList.slice(i, i + 4);
         const prev = i > 0 ? items[idxList[i - 1]].text : '';
         const payload = (prev ? [prev, ...chunk.map(k => items[k].text)] : chunk.map(k => items[k].text)).join('\n');
-        try {
-          const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=vi&dt=t&q=${encodeURIComponent(payload)}`);
-          if (!r.ok) throw new Error('HTTP');
-          const j = await r.json();
-          const parts = (j?.[0] || []).map(x => x?.[0] || '').join('').split('\n').map(x => x.trim());
-          const sliced = prev ? parts.slice(1) : parts;
-          chunk.forEach((k, n) => { out[k] = smoothVi(sliced[n] || '', items[k].text); });
-        } catch {
-          chunk.forEach(k => { out[k] = items[k].text; });
-        }
-      }
-      return out;
-    }
-
-    function saveCache() {
-      if (!cacheKey) return;
-      localStorage.setItem(cacheKey, JSON.stringify({
-        offsetSec,
-        vi: lines.map(x => x.vi)
-      }));
-    }
-
-    function render() {
-      const filter = (document.getElementById('filterInput').value || '').trim().toLowerCase();
-      const box = document.getElementById('lyrics');
-      const view = lines
-        .map((x, i) => ({ x, i }))
-        .filter(({ x }) => !filter || x.text.toLowerCase().includes(filter) || (x.vi || '').toLowerCase().includes(filter));
-
-      box.innerHTML = view.map(({ x, i }) => {
-        const inAB = loopA !== null && loopB !== null && x.time != null && x.time >= Math.min(loopA, loopB) && x.time <= Math.max(loopA, loopB);
-        return `
-          <div class="row ${x.inst ? 'inst' : ''} ${inAB ? 'ab-mark' : ''}" data-i="${i}" onclick="seek(${i})">
-            <div class="row-top">
-              <div style="display:flex;align-items:flex-start;gap:8px;">
-                <span class="time-tag">${fmtTime(x.time != null ? x.time + offsetSec : null)}</span>
-                <div class="en">${esc(x.text)}</div>
-              </div>
-              <div class="row-actions">
-                <button class="edit" onclick="event.stopPropagation(); copyLine(${i})">Copy</button>
-                <button class="edit" onclick="event.stopPropagation(); editVi(${i})">Sửa</button>
-              </div>
-            </div>
-            ${x.vi ? `<div class="vi">${esc(x.vi)}</div>` : ''}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function copyLine(i) {
-      const item = lines[i];
-      if (!item) return;
-      const txt = item.vi ? `${item.text}\n${item.vi}` : item.text;
-      navigator.clipboard?.writeText(txt);
-      document.getElementById('status').textContent = `Đã copy dòng #${i + 1}.`;
-    }
-
-    function editVi(i) {
-      const v = prompt('Sửa lời dịch:', lines[i]?.vi || '');
-      if (v === null) return;
-      lines[i].vi = v.trim();
-      saveCache();
-      render();
-    }
-
-    function seek(i) {
-      if (player?.seekTo && lines[i]?.time != null) {
-        player.seekTo(Math.max(0, lines[i].time + offsetSec), true);
-        player.playVideo?.();
-      }
-    }
-
-    function loadHistory() {
-      const list = JSON.parse(localStorage.getItem('mp_v4_history') || '[]');
-      const box = document.getElementById('historyList');
-      if (!list.length) {
-        box.innerHTML = '<div style="font-size:12px;color:var(--sub)">Chưa có lịch sử.</div>';
-        return;
-      }
-      box.innerHTML = list.map(item => `
-        <div class="hist-item" onclick="pickHistory('${esc(item.id)}')">
-          <span class="hist-title">${esc(item.title || item.id)}</span>
-          <span style="color:var(--accent);font-size:11px;">Phát</span>
-        </div>
-      `).join('');
-    }
-
-    function pushHistory(item) {
-      const list = JSON.parse(localStorage.getItem('mp_v4_history') || '[]').filter(x => x.id !== item.id);
-      list.unshift(item);
-      localStorage.setItem('mp_v4_history', JSON.stringify(list.slice(0, 12)));
-      loadHistory();
-    }
-
-    function pickHistory(id) {
-      document.getElementById('urlInput').value = `https://www.youtube.com/watch?v=${id}`;
-      run(false);
-    }
-
-    function downloadFile(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(a.href);
-    }
-
-    async function run(force = false) {
-      const id = getId(document.getElementById('urlInput').value);
-      const status = document.getElementById('status');
-      if (!id) { status.textContent = 'Link YouTube không hợp lệ.'; return; }
-
-      loopA = null; loopB = null; loopEnabled = false;
-      document.getElementById('loopBtn').textContent = 'Lặp A-B: TẮT';
-      document.getElementById('loopBtn').classList.remove('on');
-
-      initPlayer(id);
-      cacheKey = `mp_v4_${id}`;
-      if (force) localStorage.removeItem(cacheKey);
-      lines = [];
-      render();
-      status.textContent = 'Đang lấy thông tin video...';
-
-      let meta = { title: 'Không rõ', author_name: '' };
-      try {
-        const res = await fetch(`https://noembed.com/embed?url=https://www.youtube.com/watch?v=${id}`);
-        if (res.ok) meta = await res.json();
-      } catch {}
-
-      const q = cleanQuery(meta.title, meta.author_name);
-      currentMeta = { id, title: meta.title || id, author: meta.author_name || '' };
-      pushHistory(currentMeta);
-      document.getElementById('meta').innerHTML = `<strong>${esc(currentMeta.title)}</strong>${esc(currentMeta.author)}<br>Từ khóa: <em>${esc(q)}</em>`;
-
-      status.textContent = `Đang tìm lyric: ${q}...`;
-      let list = [];
-      try {
-        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`);
-        if (res.ok) list = await res.json();
-      } catch {}
-
-      const best = (Array.isArray(list) ? list : []).find(x => x.syncedLyrics) || (Array.isArray(list) ? list[0] : null);
-      if (!best) { status.textContent = 'Không tìm thấy lyric trên LRCLIB.'; return; }
-
-      lines = best.syncedLyrics
-        ? parseLRC(best.syncedLyrics)
-        : (best.plainLyrics || '').split('\n').filter(Boolean).map(t => ({ time: null, text: t, vi: '', inst: isInst(t) }));
-
-      const cachedRaw = localStorage.getItem(cacheKey);
-      if (cachedRaw) {
-        try {
-          const parsed = JSON.parse(cachedRaw);
-          const arr = Array.isArray(parsed) ? parsed : (parsed.vi || []);
-          offsetSec = typeof parsed?.offsetSec === 'number' ? parsed.offsetSec : 0;
-          lines.forEach((x, i) => { x.vi = arr[i] || ''; });
-          updateOffsetBadge();
-          render();
-          status.textContent = `Xong ${lines.length} dòng (cache).`;
-        } catch {
-          localStorage.removeItem(cacheKey);
-        }
-      }
-
-      if (!cachedRaw || !lines.some(x => x.vi)) {
-        render();
-        status.textContent = `Đang dịch ${lines.length} dòng...`;
-        const viArr = await translateBatch(lines);
-        lines.forEach((x, i) => { x.vi = viArr[i] || ''; });
-        saveCache();
-        render();
-        status.textContent = `Xong ${lines.length} dòng.`;
-      }
-
-      clearInterval(timer);
-      timer = setInterval(() => {
-        if (!player?.getCurrentTime || !lines.length) return;
-        const t = player.getCurrentTime();
-
-        if (loopEnabled && loopA !== null && loopB !== null) {
-          const minT = Math.min(loopA, loopB);
-          const maxT = Math.max(loopA, loopB);
-          if (t >= maxT) player.seekTo?.(minT, true);
-        }
-
-        let active = -1;
-        for (let i = 0; i < lines.length; i++) {
-          if (lines[i].time != null && t >= lines[i].time + offsetSec) active = i;
-        }
-        if (active < 0) return;
-
-        document.querySelectorAll('.row').forEach(el => {
-          const idx = Number(el.dataset.i);
-          const isAct = idx === active;
-          if (isAct && !el.classList.contains('active')) {
-            el.classList.add('active');
-            if (autoScroll) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          } else if (!isAct) {
-            el.classList.remove('active');
-          }
-        });
-      }, 220);
-    }
-
-    function updateOffsetBadge() {
-      const sign = offsetSec > 0 ? '+' : '';
-      document.getElementById('offsetBadge').textContent = `${sign}${offsetSec.toFixed(1)}s`;
-    }
-
-    // Bảng màu
-    document.querySelectorAll('#themeSwatches .swatch').forEach(btn => {
-      btn.onclick = () => {
-        const theme = btn.dataset.theme;
-        document.body.dataset.theme = theme;
-        localStorage.setItem('mp_v4_theme', theme);
-        document.querySelectorAll('#themeSwatches .swatch').forEach(b => b.classList.toggle('active', b === btn));
-      };
-    });
-    const savedTheme = localStorage.getItem('mp_v4_theme');
-    if (savedTheme) {
-      document.body.dataset.theme = savedTheme;
-      document.querySelectorAll('#themeSwatches .swatch').forEach(b => b.classList.toggle('active', b.dataset.theme === savedTheme));
-    }
-
-    // Chế độ hiển thị
-    document.getElementById('modeBtn').onclick = e => {
-      const order = ['both', 'en', 'vi'];
-      const labels = { both: 'Song ngữ', en: 'Chỉ EN', vi: 'Chỉ VI' };
-      displayMode = order[(order.indexOf(displayMode) + 1) % order.length];
-      e.target.textContent = labels[displayMode];
-      const box = document.getElementById('lyrics');
-      box.classList.remove('mode-both', 'mode-en', 'mode-vi');
-      box.classList.add(`mode-${displayMode}`);
-    };
-
-    document.getElementById('autoScrollBtn').onclick = e => {
-      autoScroll = !autoScroll;
-      e.target.textContent = `Tự cuộn: ${autoScroll ? 'BẬT' : 'TẮT'}`;
-      e.target.classList.toggle('on', autoScroll);
-    };
-
-    // Cỡ chữ & nhịp
-    document.getElementById('fontUp').onclick = () => {
-      fontSize = Math.min(24, fontSize + 1);
-      document.documentElement.style.setProperty('--lyric-size', `${fontSize}px`);
-    };
-    document.getElementById('fontDown').onclick = () => {
-      fontSize = Math.max(12, fontSize - 1);
-      document.documentElement.style.setProperty('--lyric-size', `${fontSize}px`);
-    };
-    document.getElementById('syncMinus').onclick = () => { offsetSec = +(offsetSec - 0.5).toFixed(1); updateOffsetBadge(); saveCache(); render(); };
-    document.getElementById('syncPlus').onclick = () => { offsetSec = +(offsetSec + 0.5).toFixed(1); updateOffsetBadge(); saveCache(); render(); };
-
-    // Lặp A-B & tốc độ
-    document.getElementById('setABtn').onclick = () => {
-      if (!player?.getCurrentTime) return;
-      loopA = player.getCurrentTime();
-      document.getElementById('setABtn').textContent = `A: ${fmtTime(loopA)}`;
-      render();
-    };
-    document.getElementById('setBBtn').onclick = () => {
-      if (!player?.getCurrentTime) return;
-      loopB = player.getCurrentTime();
-      document.getElementById('setBBtn').textContent = `B: ${fmtTime(loopB)}`;
-      render();
-    };
-    document.getElementById('loopBtn').onclick = e => {
-      if (loopA === null || loopB === null) { alert('Hãy đặt cả điểm A và B trước.'); return; }
-      loopEnabled = !loopEnabled;
-      e.target.textContent = `Lặp A-B: ${loopEnabled ? 'BẬT' : 'TẮT'}`;
-      e.target.classList.toggle('on', loopEnabled);
-    };
-    document.getElementById('rateSelect').onchange = e => {
-      player?.setPlaybackRate?.(Number(e.target.value));
-    };
-
-    // Xuất file
-    document.getElementById('exportLrcBtn').onclick = () => {
-      if (!lines.length) return;
-      const lrc = lines.map(x => {
-        const t = Math.max(0, (x.time ?? 0) + offsetSec);
-        const mm = String(Math.floor(t / 60)).padStart(2, '0');
-        const ss = (t % 60).toFixed(2).padStart(5, '0');
-        return `[${mm}:${ss}] ${x.text}${x.vi ? ` / ${x.vi}` : ''}`;
-      }).join('\n');
-      downloadFile(`${currentMeta.id || 'lyrics'}.lrc`, lrc, 'text/plain;charset=utf-8');
-    };
-    document.getElementById('exportJsonBtn').onclick = () => {
-      if (!lines.length) return;
-      downloadFile(`${currentMeta.id || 'lyrics'}.json`, JSON.stringify({ meta: currentMeta, offsetSec, lines }, null, 2), 'application/json');
-    };
-
-    document.getElementById('filterInput').oninput = render;
-    document.getElementById('clearHistBtn').onclick = () => { localStorage.removeItem('mp_v4_history'); loadHistory(); };
-    document.getElementById('runBtn').onclick = () => run(false);
-    document.getElementById('resetBtn').onclick = () => run(true);
-    document.getElementById('urlInput').addEventListener('keydown', e => { if (e.key === 'Enter') run(false); });
-
-    loadHistory();
-  </script>
-</body>
-</html>
+        const translated = await translateText(payload);
+        const parts = translated.split('\n').map(x => x.trim());
+        const sliced = prev ? parts.slice(1) : parts;
+        chunk.forEach((k, n) => { out
