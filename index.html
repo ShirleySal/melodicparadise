@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Melodic Paradise v5.2</title>
+  <title>Melodic Paradise v5.3</title>
   <style>
     :root {
       --bg: #171d1c; --surface: #202927; --surface-2: #293532;
@@ -67,6 +67,7 @@
     button.ghost { background: var(--bg); color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
     button.ghost.on { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
     button.link-btn { text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
+
     .toolbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
       background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
@@ -81,14 +82,25 @@
       font-size: 12px; padding: 5px 9px; border-radius: 8px;
       background: var(--bg); border: 1px solid var(--line); color: var(--accent); font-variant-numeric: tabular-nums;
     }
-    .layout { display: grid; grid-template-columns: 390px 1fr; gap: 16px; }
+
+    .layout { display: grid; grid-template-columns: minmax(320px, 390px) minmax(0, 1fr); gap: 16px; }
     @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
-    .box { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
-    .video-frame { position: relative; width: 100%; padding-top: 56.25%; border-radius: 12px; overflow: hidden; background: #0d1110; border: 1px solid var(--line); }
+    .box { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; min-width: 0; }
+
+    .video-frame {
+      position: relative; width: 100%; padding-top: 56.25%;
+      border-radius: 12px; overflow: hidden; background: #0d1110; border: 1px solid var(--line);
+    }
     .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-empty {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 16px; color: var(--sub); font-size: 13px;
+    }
+
     .player-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
     .meta { margin-top: 12px; font-size: 13px; color: var(--sub); line-height: 1.55; }
     .meta strong { display: block; color: var(--ink); font-size: 15.5px; margin-bottom: 4px; }
+
     .history { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
     .history-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .history-list { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; }
@@ -98,11 +110,13 @@
     }
     .hist-item:hover { border-color: var(--accent); }
     .hist-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+
     .lyric-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .status { font-size: 13px; color: var(--sub); }
     .status.err { color: var(--err); font-weight: 600; }
     .search-box { min-width: 190px; max-width: 260px; padding: 7px 11px; font-size: 12.5px; }
-    .lyrics { max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 4px; }
+
+    .lyrics { min-height: 220px; max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding-right: 4px; }
     .row {
       background: var(--surface-2); border: 1px solid transparent; border-left: 3px solid transparent;
       border-radius: 12px; padding: 11px 14px; cursor: pointer;
@@ -119,50 +133,11 @@
     .mode-en .vi { display: none; }
     .mode-vi .en { display: none; }
     .mode-vi .vi { font-style: normal; font-size: var(--lyric-size); font-weight: 600; margin-top: 0; }
+
     .insights { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
     .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .tab-panel { display: none; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
     .tab-panel.active { display: block; }
     .summary-box { font-size: 13.5px; line-height: 1.6; color: var(--ink); margin-bottom: 10px; }
     .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
-    .chip { padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer; background: var(--bg); color: var(--sub); border: 1px solid var(--line); }
-    .chip.on { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); font-weight: 600; }
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px; margin-bottom: 12px; }
-    .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 11px; padding: 10px; }
-    .stat small { display: block; color: var(--sub); font-size: 11.5px; }
-    .stat strong { font-size: 15px; color: var(--accent); margin-top: 3px; display: block; }
-    .vocab-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; max-height: 200px; overflow-y: auto; }
-    .vocab-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 13px; }
-    .ext-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-  </style>
-</head>
-<body data-theme="moss-amber">
-  <div class="app">
-    <div class="banner">
-      <div class="brand">
-        <h1>Melodic Paradise v5.2</h1>
-        <p>Đa bảng màu · Embed an toàn · Ý nghĩa &amp; Nhập LRC thủ công</p>
-      </div>
-      <div class="controls">
-        <input id="urlInput" type="text" placeholder="Dán link YouTube (watch, youtu.be, shorts, hoặc ID)..." />
-        <button id="runBtn" type="button">Chạy</button>
-        <button id="resetBtn" class="ghost" type="button">Dịch lại</button>
-        <button id="wipeCacheBtn" class="ghost" type="button">Xóa cache</button>
-      </div>
-    </div>
-
-    <div class="toolbar">
-      <div class="tool-group">
-        <span class="tool-label">Bảng màu:</span>
-        <div class="swatch-wrap" id="themeSwatches">
-          <button class="swatch active" type="button" data-theme="moss-amber" title="Rêu trầm" style="background: linear-gradient(135deg,#e0a96d,#d98a7e)"></button>
-          <button class="swatch" type="button" data-theme="velvet-plum" title="Nhung tím" style="background: linear-gradient(135deg,#e5989b,#9b72cf)"></button>
-          <button class="swatch" type="button" data-theme="ocean-cyan" title="Đại dương" style="background: linear-gradient(135deg,#56cfe1,#72efdd)"></button>
-          <button class="swatch" type="button" data-theme="sunset-amber" title="Hoàng hôn" style="background: linear-gradient(135deg,#ff9f43,#ff6b6b)"></button>
-        </div>
-        <button id="modeBtn" class="ghost mini-btn on" type="button">Song ngữ</button>
-        <button id="autoScrollBtn" class="ghost mini-btn on" type="button">Tự cuộn: BẬT</button>
-      </div>
-      <div class="tool-group">
-        <button id="fontDown" class="ghost mini-btn" type="button">A-</button>
-        <button id="fontUp" class="ghost mini-btn" type="button">A+</button>
+    .chip { padding: 5px 10px; border-radius: 999px; font-size:
